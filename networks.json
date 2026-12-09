@@ -2,7 +2,7 @@
   "mainnet": {
     "grafting": {
       "base": "dtf-index-mainnet/1.12.0",
-      "block": 26593233
+      "block": 26593000
     },
     "secondsPerBlock": 12,
     "FolioDeployer": [
