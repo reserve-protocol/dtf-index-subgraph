@@ -5,7 +5,10 @@ All notable changes to the DTF Index Subgraph will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.12.1] - 2026-12-09
+
+Grafted onto 1.12.0 at a current block (block per chain in `networks.json`). Goldsky keeps only a few thousand
+blocks of 1.12.0, so the graft starts after every `ProposalExtended` event emitted so far.
 
 ### Added
 
@@ -20,10 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kept the original deadline and clients showed a proposal as succeeded while
   the governor still reported it active (queueing CMC20's December 2026
   rebalance on BSC reverted during its two-day extension).
-- Proposals extended before this release keep the stale `voteEnd` and a null
-  `originalVoteEnd` unless the release is a clean reindex or grafts from before
-  their `ProposalExtended` event. Nine proposals are affected: eight on BSC and
-  one on Base.
+- The nine proposals extended before this release (eight on BSC, one on Base)
+  keep the stale `voteEnd` and a null `originalVoteEnd`, because the graft does
+  not replay their `ProposalExtended` events. A clean reindex corrects them.
 
 ## [1.12.0] - 2026-11-18
 
