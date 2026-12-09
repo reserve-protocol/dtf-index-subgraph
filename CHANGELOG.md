@@ -5,6 +5,20 @@ All notable changes to the DTF Index Subgraph will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `Proposal.voteEnd` follows the governor's `ProposalExtended` event, emitted
+  when a vote reaches quorum late and the deadline moves by
+  `lateQuorumVoteExtension`. Previously the event was not indexed, so `voteEnd`
+  kept the original deadline and clients showed a proposal as succeeded while
+  the governor still reported it active (queueing CMC20's December 2026
+  rebalance on BSC reverted during its two-day extension).
+- Proposals extended before this release keep the stale `voteEnd` unless the
+  release is a clean reindex or grafts from before their `ProposalExtended`
+  event.
+
 ## [1.12.0] - 2026-11-18
 
 Clean reindex on the three chains, without a graft: Goldsky keeps only a few thousand blocks of 1.11.3 and

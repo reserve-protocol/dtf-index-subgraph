@@ -20,6 +20,7 @@ import {
   _handleProposalCanceled,
   _handleProposalCreated,
   _handleProposalExecuted,
+  _handleProposalExtended,
   _handleOptimisticProposalCreated,
   _handleProposalQueued,
   _handleVoteCast,
@@ -40,6 +41,7 @@ import {
   ProposalCanceled,
   ProposalCreated,
   ProposalExecuted,
+  ProposalExtended,
   ProposalQueued,
   ProposalThresholdSet,
   OptimisticParamsUpdated,
@@ -101,6 +103,14 @@ export function handleOptimisticProposalCreated(
 // ProposalExecuted(proposalId)
 export function handleProposalExecuted(event: ProposalExecuted): void {
   _handleProposalExecuted(event.params.proposalId.toString(), event);
+}
+
+// ProposalExtended(proposalId, extendedDeadline)
+export function handleProposalExtended(event: ProposalExtended): void {
+  _handleProposalExtended(
+    event.params.proposalId.toString(),
+    event.params.extendedDeadline
+  );
 }
 
 // ProposalQueued(proposalId, eta)
