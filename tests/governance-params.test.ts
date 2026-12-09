@@ -11,14 +11,18 @@ import {
 } from "matchstick-as/assembly/index";
 import {
   LateQuorumVoteExtensionSet,
+  ProposalExtended,
   ProposalThresholdSet,
   Upgraded,
 } from "../generated/templates/Governance/Governor";
+import { Proposal } from "../generated/schema";
 import { _handleRoleGranted } from "../src/dtf/handlers";
+import { _handleProposalCreated } from "../src/governance/handlers";
 import {
   handleGovernanceVersionRefresh,
   handleGovernorUpgraded,
   handleLateQuorumVoteExtensionSet,
+  handleProposalExtended,
   handleProposalThresholdSet,
 } from "../src/governance/mappings";
 import { Role } from "../src/utils/constants";
@@ -131,6 +135,16 @@ function voteExtensionSetEvent(governor: Address, oldValue: BigInt, newValue: Bi
   return event;
 }
 
+function proposalExtendedEvent(governor: Address, proposalId: BigInt, extendedDeadline: BigInt): ProposalExtended {
+  const event = changetype<ProposalExtended>(newMockEvent());
+  event.address = governor;
+  event.parameters = [
+    new ethereum.EventParam("proposalId", ethereum.Value.fromUnsignedBigInt(proposalId)),
+    new ethereum.EventParam("extendedDeadline", ethereum.Value.fromUnsignedBigInt(extendedDeadline)),
+  ];
+  return event;
+}
+
 describe("Governance proposalThreshold is the governor's D18 ratio", () => {
   beforeEach(() => {
     clearStore();
@@ -204,6 +218,43 @@ describe("Governance lateQuorumVoteExtension", () => {
     handleLateQuorumVoteExtensionSet(voteExtensionSetEvent(VLRSR_GOVERNOR, BigInt.fromI32(172800), BigInt.fromI32(86400)));
 
     assert.fieldEquals("Governance", VLRSR_GOVERNOR.toHexString(), "lateQuorumVoteExtension", "86400");
+  });
+});
+
+// CMC20's December 2026 rebalance on BSC: quorum was reached 4.5 hours before the vote end.
+describe("Proposal voteEnd", () => {
+  beforeEach(() => {
+    clearStore();
+  });
+
+  test("follows ProposalExtended when quorum is reached late", () => {
+    const proposalId = BigInt.fromString(
+      "81391302856772185158340882295708957830981904934707308443954982683964318328318"
+    );
+    const created = newMockEvent();
+    created.address = VLRSR_GOVERNOR;
+    mockGovernor(VLRSR_GOVERNOR, VLRSR, VLRSR_THRESHOLD_VOTES, VLRSR_SUPPLY);
+    getOrCreateGovernance(VLRSR_GOVERNOR, VLRSR_TIMELOCK);
+    _handleProposalCreated(
+      proposalId,
+      MANAGER.toHexString(),
+      [FOLIO],
+      [BigInt.zero()],
+      [""],
+      [Bytes.fromHexString("0x207c8eed")],
+      BigInt.fromI32(1796485155),
+      BigInt.fromI32(1796744355),
+      "December 2026 Rebalance",
+      BigInt.fromString("52664861899760016858995396"),
+      created
+    );
+    assert.fieldEquals("Proposal", proposalId.toString(), "voteEnd", "1796744355");
+    assert.assertTrue(Proposal.load(proposalId.toString())!.originalVoteEnd === null);
+
+    handleProposalExtended(proposalExtendedEvent(VLRSR_GOVERNOR, proposalId, BigInt.fromI32(1796901089)));
+
+    assert.fieldEquals("Proposal", proposalId.toString(), "voteEnd", "1796901089");
+    assert.fieldEquals("Proposal", proposalId.toString(), "originalVoteEnd", "1796744355");
   });
 });
 
