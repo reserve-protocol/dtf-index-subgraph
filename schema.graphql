@@ -1186,6 +1186,8 @@ type Proposal @entity(immutable: false) {
   voteStart: BigInt!
   "Block timestamp from where the voting ends"
   voteEnd: BigInt!
+  "Vote end before the governor extended it for a late quorum; null when never extended"
+  originalVoteEnd: BigInt
   "Transaction hash of the proposal being queued"
   queueTxnHash: String
   "Account that queued the proposal"

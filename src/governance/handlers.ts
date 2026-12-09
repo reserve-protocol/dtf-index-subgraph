@@ -404,6 +404,9 @@ export function _handleProposalExtended(
 ): void {
   // Update proposal endBlock
   const proposal = getProposal(proposalId);
+  if (!proposal.originalVoteEnd) {
+    proposal.originalVoteEnd = proposal.voteEnd;
+  }
   proposal.voteEnd = extendedDeadline;
   proposal.save();
 }

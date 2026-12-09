@@ -15,6 +15,7 @@ import {
   ProposalThresholdSet,
   Upgraded,
 } from "../generated/templates/Governance/Governor";
+import { Proposal } from "../generated/schema";
 import { _handleRoleGranted } from "../src/dtf/handlers";
 import { _handleProposalCreated } from "../src/governance/handlers";
 import {
@@ -248,10 +249,12 @@ describe("Proposal voteEnd", () => {
       created
     );
     assert.fieldEquals("Proposal", proposalId.toString(), "voteEnd", "1796744355");
+    assert.assertTrue(Proposal.load(proposalId.toString())!.originalVoteEnd === null);
 
     handleProposalExtended(proposalExtendedEvent(VLRSR_GOVERNOR, proposalId, BigInt.fromI32(1796901089)));
 
     assert.fieldEquals("Proposal", proposalId.toString(), "voteEnd", "1796901089");
+    assert.fieldEquals("Proposal", proposalId.toString(), "originalVoteEnd", "1796744355");
   });
 });
 

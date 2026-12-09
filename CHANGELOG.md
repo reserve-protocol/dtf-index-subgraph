@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Proposal.originalVoteEnd`: the vote end before a late-quorum extension, null
+  when the proposal was never extended.
+
 ### Fixed
 
 - `Proposal.voteEnd` follows the governor's `ProposalExtended` event, emitted
@@ -15,9 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kept the original deadline and clients showed a proposal as succeeded while
   the governor still reported it active (queueing CMC20's December 2026
   rebalance on BSC reverted during its two-day extension).
-- Proposals extended before this release keep the stale `voteEnd` unless the
-  release is a clean reindex or grafts from before their `ProposalExtended`
-  event.
+- Proposals extended before this release keep the stale `voteEnd` and a null
+  `originalVoteEnd` unless the release is a clean reindex or grafts from before
+  their `ProposalExtended` event. Nine proposals are affected: eight on BSC and
+  one on Base.
 
 ## [1.12.0] - 2026-11-18
 
